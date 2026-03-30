@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Browser</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="./style.css" />
+</head>
+
+<body>
+  <div class="background" id="background"></div>
+  <div class="background-overlay"></div>
+
+  <main class="page">
+    <header class="top-bar">
+      <div class="badge">
+        <span class="badge-new">NEW</span>
+        <span class="badge-text">MOVIE</span>
+      </div>
+
+      <form class="search-form" id="searchForm">
+        <div class="search-box">
+          <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+
+          <input type="search" id="searchInput" class="search-input" placeholder="Search..."
+            aria-label="Search movies" />
+        </div>
+      </form>
+    </header>
+
+    <section class="hero" aria-live="polite">
+      <div class="hero-content">
+        <h1 class="movie-title" id="movieTitle">Loading...</h1>
+
+        <div class="movie-meta" id="movieMeta">
+          <span class="imdb-badge">IMDb</span>
+          <span>-</span>
+          <span>•</span>
+          <span>-</span>
+          <span>|</span>
+          <span>-</span>
+          <span>|</span>
+          <span>-</span>
+        </div>
+
+        <p class="movie-description" id="movieDescription">
+          Please wait while movies are loading...
+        </p>
+      </div>
+    </section>
+
+    <section class="status-section" id="statusSection"></section>
+
+    <section class="carousel-wrapper" aria-label="Movies carousel">
+      <div class="carousel-buttons">
+        <button class="arrow-btn" id="prevBtn" type="button" aria-label="Scroll left">
+          <span>&#8249;</span>
+        </button>
+
+        <button class="arrow-btn" id="nextBtn" type="button" aria-label="Scroll right">
+          <span>&#8250;</span>
+        </button>
+      </div>
+
+      <div class="movie-list" id="movieList"></div>
+    </section>
+  </main>
+
+  <script src="./script.js"></script>
+</body>
+
+</html>
