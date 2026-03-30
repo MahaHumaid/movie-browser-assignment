@@ -215,3 +215,105 @@ async function fetchFullMovies(baseMovies) {
   );
   return detailedMovies;
 }
+
+function getMovieById(movieId) {
+  return (
+    state.movies.find((movie, index) => getMovieId(movie, index) === movieId) ||
+    null
+  );
+}
+
+function getCurrentMovie() {
+  return getMovieById(state.hoveredMovieId) || getMovieById(state.selectedMovieId);
+}
+
+function updateHeroSection(movie) {
+  if (!movie) {
+    movieTitle.textContent = "No results found";
+    movieMeta.innerHTML = "";
+    movieDescription.textContent = "Try another search term.";
+    background.style.backgroundImage = `url("${FALLBACK_IMAGE}")`;
+    return;
+  }
+
+  movieTitle.textContent = getMovieTitle(movie);
+
+  movieMeta.innerHTML = `
+    <span class="imdb-badge">IMDb</span>
+    <span>${escapeHTML(getMovieRating(movie))}</span>
+    <span>•</span>
+    <span>${escapeHTML(getMovieYear(movie))}</span>
+    <span>|</span>
+    <span>${escapeHTML(getMovieDuration(movie))}</span>
+    <span>|</span>
+    <span>${escapeHTML(getMovieGenre(movie))}</span>
+  `;
+
+  movieDescription.textContent = getMovieDescription(movie);
+  background.style.backgroundImage = `url("${getMovieImage(movie)}")`;
+}
+
+function createMovieCard(movie, index) {
+  const card = document.createElement("button");
+  const id = getMovieId(movie, index);
+  const isActive = state.selectedMovieId === id;
+
+  card.className = `movie-card ${isActive ? "active" : ""}`;
+  card.type = "button";
+  card.dataset.id = id;
+  card.setAttribute("aria-label", `Select ${getMovieTitle(movie)}`);
+
+  card.innerHTML = `
+    <img
+      src="${escapeHTML(getMovieImage(movie))}"
+      alt="${escapeHTML(getMovieTitle(movie))} poster"
+      loading="lazy"
+    />
+    <span class="movie-card-title">${escapeHTML(getMovieTitle(movie))}</span>
+  `;
+
+  card.addEventListener("mouseenter", () => {
+    if (window.matchMedia("(hover: hover)").matches) {
+      state.hoveredMovieId = id;
+      updateHeroSection(movie);
+    }
+  });
+
+  card.addEventListener("mouseleave", () => {
+    if (window.matchMedia("(hover: hover)").matches) {
+      state.hoveredMovieId = null;
+      updateHeroSection(getCurrentMovie());
+    }
+  });
+
+  card.addEventListener("focus", () => {
+    state.hoveredMovieId = id;
+    updateHeroSection(movie);
+  });
+
+  card.addEventListener("blur", () => {
+    state.hoveredMovieId = null;
+    updateHeroSection(getCurrentMovie());
+  });
+
+  card.addEventListener("click", () => {
+    state.selectedMovieId = id;
+    state.hoveredMovieId = null;
+    updateHeroSection(movie);
+    renderMovieList();
+  });
+
+  return card;
+}
+
+function renderMovieList() {
+  movieList.innerHTML = "";
+
+  if (!state.movies.length) return;
+
+  const fragment = document.createDocumentFragment();
+  state.movies.forEach((movie, index) => {
+    fragment.appendChild(createMovieCard(movie, index));
+  });
+  movieList.appendChild(fragment);
+}
