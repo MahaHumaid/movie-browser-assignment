@@ -116,3 +116,102 @@ function getMovieImage(movie) {
     FALLBACK_IMAGE
   );
 }
+
+function normalizeMoviesResponse(data) {
+  if (Array.isArray(data?.titles)) return data.titles;
+  if (Array.isArray(data?.results)) return data.results;
+  if (Array.isArray(data)) return data;
+  return [];
+}
+
+function mergeMovieData(listMovie, detailsMovie) {
+  return {
+    ...listMovie,
+    ...detailsMovie,
+    primaryTitle:
+      detailsMovie?.primaryTitle ||
+      listMovie?.primaryTitle ||
+      listMovie?.originalTitle,
+    originalTitle: detailsMovie?.originalTitle || listMovie?.originalTitle,
+    startYear:
+      detailsMovie?.startYear ||
+      listMovie?.startYear ||
+      listMovie?.releaseYear?.year,
+    runtimeSeconds: detailsMovie?.runtimeSeconds || listMovie?.runtimeSeconds,
+    runtimeMinutes: detailsMovie?.runtimeMinutes || listMovie?.runtimeMinutes,
+    genres: detailsMovie?.genres || listMovie?.genres,
+    plot:
+      detailsMovie?.plot ||
+      listMovie?.plot ||
+      detailsMovie?.description ||
+      listMovie?.description,
+    primaryImage:
+      detailsMovie?.primaryImage ||
+      listMovie?.primaryImage ||
+      detailsMovie?.backgroundImage ||
+      listMovie?.backgroundImage
+  };
+}
+
+async function fetchInitialMovies() {
+  const url = new URL(`${API_BASE}/titles`);
+  url.searchParams.set("limit", MOVIES_LIMIT);
+  url.searchParams.set("titleType", TITLE_TYPE);
+
+  const response = await fetch(url.toString());
+
+  if (!response.ok) {
+    throw new Error(`Request failed with status ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  return normalizeMoviesResponse(data)
+    .filter((m) => !m.titleType || m.titleType === TITLE_TYPE)
+    .slice(0, MOVIES_LIMIT);
+}
+
+async function fetchSearchMovies(query) {
+  const url = new URL(`${API_BASE}/search/titles`);
+  url.searchParams.set("query", query);
+  url.searchParams.set("limit", MOVIES_LIMIT);
+  url.searchParams.set("titleType", TITLE_TYPE);
+
+  const response = await fetch(url.toString());
+
+  if (!response.ok) {
+    throw new Error(`Search request failed with status ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  return normalizeMoviesResponse(data)
+    .filter((m) => !m.titleType || m.titleType === TITLE_TYPE)
+    .slice(0, MOVIES_LIMIT);
+}
+
+async function fetchMovieDetails(titleId) {
+  const response = await fetch(`${API_BASE}/titles/${titleId}`);
+
+  if (!response.ok) {
+    throw new Error(`Details request failed with status ${response.status}`);
+  }
+
+  return await response.json();
+}
+
+async function fetchFullMovies(baseMovies) {
+  const detailedMovies = await Promise.all(
+    baseMovies.map(async (movie, index) => {
+      const movieId = getMovieId(movie, index);
+      try {
+        const details = await fetchMovieDetails(movieId);
+        return mergeMovieData(movie, details);
+      } catch (error) {
+        console.error(`Failed to fetch details for ${movieId}`, error);
+        return movie;
+      }
+    })
+  );
+  return detailedMovies;
+}
