@@ -317,3 +317,73 @@ function renderMovieList() {
   });
   movieList.appendChild(fragment);
 }
+
+async function loadMovies(fetchFn) {
+  try {
+    setStatus("Loading...");
+    movieList.innerHTML = "";
+
+    const baseMovies = await fetchFn();
+    const movies = await fetchFullMovies(baseMovies);
+
+    state.movies = movies;
+
+    if (!movies.length) {
+      state.selectedMovieId = null;
+      state.hoveredMovieId = null;
+      updateHeroSection(null);
+      setStatus("No results found");
+      return;
+    }
+
+    state.selectedMovieId = getMovieId(movies[0], 0);
+    state.hoveredMovieId = null;
+
+    renderMovieList();
+    updateHeroSection(movies[0]);
+    setStatus("");
+  } catch (error) {
+    console.error(error);
+    state.movies = [];
+    state.selectedMovieId = null;
+    state.hoveredMovieId = null;
+    movieList.innerHTML = "";
+    updateHeroSection(null);
+    setStatus("Something went wrong");
+  }
+}
+
+function handleCarousel() {
+  const scrollAmount = () => Math.max(movieList.clientWidth * 0.75, 280);
+
+  prevBtn.addEventListener("click", () => {
+    movieList.scrollBy({ left: -scrollAmount(), behavior: "smooth" });
+  });
+
+  nextBtn.addEventListener("click", () => {
+    movieList.scrollBy({ left: scrollAmount(), behavior: "smooth" });
+  });
+}
+
+function handleSearch() {
+  searchForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const query = searchInput.value.trim();
+
+    if (!query) {
+      await loadMovies(fetchInitialMovies);
+      return;
+    }
+
+    await loadMovies(() => fetchSearchMovies(query));
+  });
+}
+
+function init() {
+  handleCarousel();
+  handleSearch();
+  loadMovies(fetchInitialMovies);
+}
+
+init();
