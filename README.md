@@ -1,64 +1,103 @@
 # Movie Browser
 
-A movie browsing page built with HTML, CSS, and Vanilla JavaScript.
+A simple movie browsing page built using **HTML, CSS, and Vanilla JavaScript**.
+
+The app uses the **IMDb API** to fetch movie data and display it in an interactive interface inspired by the provided design.
 
 ---
 
 ## How to run the project
 
-1. Download or clone the repository
+1. Clone or download the repository
 2. Open the project folder in VS Code
-3. Run it using the Live Server extension (right-click `index.html` → Open with Live Server)
+3. Run the project using the **Live Server** extension  
+   (right-click `index.html` → **Open with Live Server**)
 
-You can also open `index.html` directly in the browser, but Live Server is recommended during testing.
+You can also open `index.html` directly in the browser, but Live Server is recommended for testing.
 
 ---
 
 ## Project structure
 
-- `index.html` — page structure
-- `style.css` — styling and responsive design
-- `script.js` — all JavaScript: API fetching, rendering, search, carousel, states
-- `README.md` — this file
+- `index.html` — main HTML structure of the page
+- `style.css` — styling, layout, and responsive design
+- `script.js` — JavaScript logic, API calls, rendering, search, and interactions
+- `README.md` — project documentation
 
 ---
 
 ## Features completed
 
-- Horizontal scrollable list of 20 movies
-- First movie selected by default on page load
-- Hover previews movie data; click selects it permanently
-- Mouse leaving a card restores the last selected movie
-- Background updates to the current movie poster
-- Search works on Enter key press; returns first 20 results
-- Loading, error, and empty states are handled
-- Responsive layout for mobile (320px+), tablet (768px+), desktop (1024px+)
-- Left and right carousel navigation buttons
-- Missing or incomplete movie data is handled safely without breaking the page
-- Results filtered to movies only (no TV series or other title types)
+- Displays a horizontal scrollable list of 20 movies
+- Selects the first movie by default when the page loads
+- Shows the selected movie’s main details
+- Updates the preview when hovering over a movie card
+- Keeps the clicked movie selected until another one is chosen
+- Returns to the selected movie after hover ends
+- Updates the page background based on the current movie
+- Supports searching by pressing the **Enter** key
+- Updates the list with the first 20 search results
+- Handles loading, error, and empty states
+- Includes left and right buttons for carousel scrolling
+- Works on mobile, tablet, and desktop screen sizes
+- Handles missing or incomplete movie data safely
+- Filters results to show only movies
 
 ---
 
 ## Assumptions I made
 
-- I filter by `titleType=movie` both in the API request and as a client-side fallback, to make sure only movies appear and not TV series or other title types
-- I fetch full details for each movie after the initial list, because the list endpoint does not always return complete data such as plot and genres
-- If fetching details for a specific movie fails, that movie still appears using the data from the list response
-- I display all genres returned by the API in the hero section
-- The carousel does not loop because this was not required
+- I filtered the results by `titleType=movie` to avoid showing TV series or other title types
+- I fetch additional movie details after loading the list because the main list response does not always include complete information such as plot, genres, or runtime
+- If fetching details for a specific movie fails, the movie is still shown using the available data from the first response
+- I display the available genre information returned by the API in the hero section
+- The carousel does not loop infinitely because that was not required in the assignment
 
 ---
 
 ## Known limitations
 
-- Fetching full details for each movie results in up to 20 additional API requests per load; this was kept as-is to ensure rich data is shown
-- Some movies in the API may still have incomplete data, so fallback text may appear for a few fields
-- The layout matches the design reference as closely as possible but is not pixel-perfect
+- Fetching full details for each movie results in multiple API requests, which is not the most optimized solution, but it was used to make sure enough movie data is shown
+- Some movies may still have incomplete data from the API, so fallback text may appear in some cases
+- The layout matches the design as closely as possible, but it is not fully pixel-perfect
+
+---
+
+## Progress
+
+### Completed
+- Movie list with horizontal scrolling
+- Default selected movie on page load
+- Hover preview and click selection
+- Background update
+- Search functionality
+- Loading, error, and empty states
+- Responsive layout
+- Carousel navigation buttons
+- Safe handling of missing movie data
+
+### Not completed / simplified
+- Exact pixel-perfect matching with the design
+- Infinite carousel looping
+- Further optimization of API requests
 
 ---
 
 ## Challenges I faced
 
-The hardest part was managing hover and click state together correctly — making sure hover previews the movie without losing track of the selected one, and restoring the selected movie when the mouse leaves.
+The hardest part for me was handling hover and selected states together in a clean way.  
+I wanted the movie details to update on hover, but also return back to the selected movie once the mouse leaves.
 
-Handling missing API data without breaking the page was also a challenge, which led to writing separate getter functions with fallback values for every field.
+Another challenge was dealing with incomplete API data.  
+Some movies were missing certain fields, so I added fallback values to keep the UI stable and prevent it from breaking.
+
+---
+
+## Notes
+
+This project was built without using any libraries or frameworks, based on the assignment requirement to use only:
+
+- HTML
+- CSS
+- Vanilla JavaScript
+- Fetch API
